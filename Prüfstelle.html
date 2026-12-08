@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Die Prüfstelle</title>
+<style>
+:root{--bg:#e9edf0;--card:#fff;--ink:#1d2830;--muted:#56656f;--line:#c5ced4;--accent:#1f5c8b;--ok:#1d6b45;--no:#a8322d;--note:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:15px;color:var(--muted);margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:14px}
+h1,h2{margin:0 0 10px;line-height:1.25}
+.calc{font-size:clamp(28px,8vw,44px);font-weight:700;text-align:center;margin:14px 0;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:26px}
+input{width:6.2em;font:inherit;text-align:center;padding:8px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid #f0a926;outline-offset:2px}
+input:disabled{background:#eef1f3}
+button{font:inherit;font-weight:600;min-height:48px;padding:10px 20px;border-radius:8px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.second{background:#fff;color:var(--accent)}
+button.ok{background:var(--ok);border-color:var(--ok)}
+button.no{background:var(--no);border-color:var(--no)}
+button:disabled{opacity:.4;cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.msg{background:var(--note);border-radius:8px;padding:12px 14px;margin-top:14px}
+.stamp{display:inline-block;border:4px double currentColor;border-radius:6px;padding:4px 14px;font-weight:800;text-transform:uppercase;transform:rotate(-4deg);margin:4px 0 12px}
+.green{color:var(--ok)}.red{color:var(--no)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+
+/* freundliches Design */
+:root{--bg:#dff1fb;--ink:#23304a;--muted:#46587a;--line:#c9d8ee;--accent:#4a47b8;--ok:#187548;--no:#b93a32;--note:#fff0bf}
+body{font-family:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;background:linear-gradient(#cfeafc,#fdf3df) fixed;min-height:100vh}
+header{background:#fff;border-radius:999px;padding:8px 18px;align-items:center;font-weight:700}
+.dots{display:flex;gap:6px}.dots i{width:14px;height:14px;border-radius:50%;background:#d5dded}
+.dots i.done{background:#3fae72}.dots i.now{background:#ffb52e;box-shadow:0 0 0 3px #ffe3a6}
+.card{border:0;border-radius:24px;box-shadow:0 8px 0 #b9d3e8;padding:22px}
+h1,h2{text-align:center;color:var(--accent)}
+.calc{background:#fffdf4 repeating-linear-gradient(transparent 0 27px,#dbe7f5 27px 28px);border:2px solid #eadfb8;border-radius:14px;padding:16px 8px}
+input{border-width:3px;border-radius:14px;font-weight:700}
+button{border-radius:999px;border-width:0;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+button.second{border:3px solid var(--accent)}
+.msg{border-radius:16px}
+.owl{display:block;width:96px;height:96px;margin:0 auto 6px}
+.stamp{font-size:24px;border-width:6px;border-radius:14px;padding:8px 18px;background:#fff;animation:drop .45s ease-out}
+@keyframes drop{from{opacity:0;transform:scale(2.2) rotate(-18deg)}to{opacity:1;transform:scale(1) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.stamp{animation:none}}
+
+/* Schreibtisch der Prüfstelle */
+body{background:repeating-linear-gradient(90deg,#9a6b45 0 118px,#8c5f3c 118px 121px) fixed}
+header{background:#2f3d57;color:#fff;border-radius:12px}
+.card{background:#fffdf6;border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.35);position:relative;margin-top:22px}
+.card::before{content:"";position:absolute;top:-12px;left:50%;width:130px;height:24px;margin-left:-65px;background:linear-gradient(#dfe3e8,#98a1ac);border-radius:8px 8px 4px 4px}
+.sheet{border:2px solid #cdbf93;border-radius:4px;padding:12px;background:#fff}
+.sheethead{display:flex;justify-content:space-between;font:700 13px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#field{display:flex;align-items:center;justify-content:center;width:100%;height:120px;margin-top:8px;background:#fff;color:var(--muted);border:3px dashed #9aa7bd;border-radius:10px;box-shadow:none;font-weight:600}
+#field:active:not(:disabled){transform:none;box-shadow:none}
+#field.ready{border-color:#f0a926;background:#fff6dd}
+#field:disabled{opacity:1}
+.imprint{border:6px double currentColor;border-radius:10px;padding:6px 14px;font-size:clamp(18px,6vw,28px);font-weight:900;text-transform:uppercase;transform:rotate(-6deg);animation:thud .25s ease-in}
+@keyframes thud{from{transform:scale(1.8) rotate(-6deg);opacity:0}to{transform:scale(1) rotate(-6deg);opacity:1}}
+.pad{display:flex;justify-content:center;gap:14px;margin-top:18px}
+button.tool{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:3px solid transparent;border-radius:16px;box-shadow:none;color:var(--ink);padding:6px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+button.tool:active:not(:disabled){transform:none;box-shadow:none}
+button.tool[aria-pressed="true"]{border-color:#f0a926;background:#fff0bf}
+.tool svg,.ghost svg{width:86px;height:96px;pointer-events:none}
+.tool span{font-size:16px;line-height:1.25}
+.ghost{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-85%) rotate(-8deg);filter:drop-shadow(0 14px 8px rgba(0,0,0,.3))}
+@media (prefers-reduced-motion:reduce){.imprint{animation:none}}
+
+/* Prüfprotokoll und Siegel */
+.bubble{background:#e8ecff;border-radius:16px;padding:10px 14px;text-align:center;font-weight:700;margin-bottom:12px}
+.row.protocol{align-items:flex-end}
+.protocol label{display:flex;flex-direction:column;align-items:center;font-size:14px;font-weight:700;color:var(--muted);gap:4px}
+.protocol input{font-size:26px;transition:background .2s,border-color .2s}
+.protocol input.filled{background:#eef0ff;border-color:var(--accent)}
+.protocol>span{padding-bottom:10px}
+.seals{display:flex;justify-content:center;gap:8px;margin:14px 0 0;flex-wrap:wrap}
+.seals i{width:40px;height:40px;border-radius:50%;border:3px dashed #b9c3d8;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:22px}
+.seals i.won{border:3px solid #d99a00;background:#ffe58a}
+.sealnote{text-align:center;font-size:15px;margin:6px 0 0}
+
+.book{display:grid;gap:10px;max-width:360px;margin:0 auto}
+.book label{display:flex;align-items:center;gap:10px;font-weight:700}
+.book input{flex:1;min-width:0;width:auto;text-align:left;padding:8px 12px}
+.duty{text-align:center;font-weight:700;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+// Rechnungen: a, Rechenzeichen, b, behauptetes Ergebnis
+const TASKS=[
+ [698,"+",203,901],
+ [3982,"+",2114,7096],
+ [8105,"−",2897,5208],
+ [912,"−",488,724],
+ [4396,"+",3207,7613],
+ [5021,"−",1986,4035],
+ // Spätschicht
+ [6204,"−",3897,3307],
+ [497,"+",312,809],
+ [7108,"−",2093,5025],
+ [1896,"+",5203,6099],
+ [2987,"+",4015,7002],
+ [803,"−",296,807]
+];
+const SHIFT=6; // Prüfaufträge pro Schicht
+const app=document.getElementById("app");
+// Prüf-Eule; mood: "froh" oder "huch"
+const owl=(mood="froh")=>`<svg class="owl" viewBox="0 0 100 100" aria-hidden="true">
+<path d="M20 30 L18 8 L38 20 Z M80 30 L82 8 L62 20 Z" fill="#8a5a3b"/><ellipse cx="50" cy="55" rx="36" ry="40" fill="#a9714b"/>
+<ellipse cx="50" cy="70" rx="23" ry="23" fill="#f6dfb8"/>
+<circle cx="35" cy="40" r="15" fill="#fff" stroke="#23304a" stroke-width="3"/><circle cx="65" cy="40" r="15" fill="#fff" stroke="#23304a" stroke-width="3"/>
+<circle cx="35" cy="${mood==="huch"?40:42}" r="${mood==="huch"?4:7}" fill="#23304a"/><circle cx="65" cy="${mood==="huch"?40:42}" r="${mood==="huch"?4:7}" fill="#23304a"/>
+<path d="M44 53 L56 53 L50 63 Z" fill="#ffb52e"/></svg>`;
+let i,points,joker,log,names;
+// Namen bleiben nur im Arbeitsspeicher dieser Seite
+const esc=t=>t.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const duty=()=>names.some(Boolean)?`<p class="duty">👷 Im Dienst: ${names.filter(Boolean).map(esc).join(", ")}</p>`:"";
+
+const f=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"\u202f");
+const calc=(a,op,b)=>op==="+"?a+b:a-b;
+const places=n=>n<1000?[10,100]:[100];
+const validRound=(n,r)=>places(n).some(p=>Math.round(n/p)*p===r);
+const example=n=>Math.round(n/100)*100;
+// "grob": Fehler per Überschlag erkennbar, "knapp": kleiner Fehler, "richtig"
+function kind(t){const d=Math.abs(calc(t[0],t[1],t[2])-t[3]);return d===0?"richtig":d<100?"knapp":"grob"}
+
+function show(html){
+ const head=i<0||i>=TASKS.length?"":`<header><span class="dots" role="img" aria-label="Rechnung ${i%SHIFT+1} von ${SHIFT}">${Array.from({length:SHIFT},(_,n)=>`<i class="${n<i%SHIFT?"done":n===i%SHIFT?"now":""}"></i>`).join("")}</span><span>⭐ ${points} ${points===1?"Punkt":"Punkte"}</span><span>🔍 ${joker} Joker</span></header>`;
+ app.innerHTML=head+html;
+ window.scrollTo(0,0);
+}
+const $=id=>document.getElementById(id);
+
+function start(){
+ i=-1;points=0;joker=1;log=[];names=["","","",""];
+ show(`<div class="card">${owl()}<h1>Die Prüfstelle</h1>
+ <p>Du arbeitest mit deiner Gruppe in der Prüfstelle. Prüft mit dem <b>Überschlag</b>, ob Rechnungen stimmen können.</p>
+ <ol><li>Überleg zuerst <b>allein</b>. Vergleicht dann.</li>
+ <li>Runde und rechne den Überschlag. Erst danach seht ihr das behauptete Ergebnis.</li>
+ <li>Stempelt: <b>kann stimmen</b> oder <b>kann nicht stimmen</b>.</li></ol>
+ <p><b>So wird gerundet:</b><br>dreistellige Zahlen auf Zehner oder Hunderter,<br>vierstellige Zahlen auf Hunderter.</p>
+ <p><b>Zwei Schichten:</b> Jede hat 6 Rechnungen. Nach der Frühschicht könnt ihr weitermachen.</p>
+ <p><b>Siegel:</b> Stimmt euer Überschlag beim ersten Versuch, bekommt ihr eines.</p>
+ <p><b>Joker:</b> Einmal pro Schicht dürft ihr genau nachrechnen lassen.</p>
+ <div class="actions"><button id="go">Dienst beginnen</button></div></div>`);
+ $("go").onclick=()=>signIn("Frühschicht",()=>{i=0;think()});
+}
+
+function signIn(shift,next){
+ app.innerHTML=`<div class="card">${owl()}<h1>📖 Dienstbuch: ${shift}</h1>
+ <p style="text-align:center">Wer hat Dienst? Tragt eure Vornamen oder Spitznamen ein.</p>
+ <form id="login" autocomplete="off"><div class="book">
+ ${names.map((n,k)=>`<label>${k+1}.<input id="n${k}" maxlength="20" aria-label="Name ${k+1}" value="${esc(n)}"></label>`).join("")}
+ </div><div class="actions"><button id="clock">🕗 Zum Dienst einstempeln</button></div></form>
+ <div id="out" aria-live="polite"></div></div>`;
+ window.scrollTo(0,0);
+ $("login").onsubmit=e=>{
+  e.preventDefault();
+  names=names.map((_,k)=>$("n"+k).value.trim());
+  const out=$("out");
+  if(!names.some(Boolean)){out.innerHTML=`<div class="msg">Tragt mindestens einen Namen ein.</div>`;return}
+  app.querySelectorAll("input,#clock").forEach(el=>el.disabled=true);
+  out.innerHTML=`<div style="text-align:center;margin-top:14px"><div class="stamp green">✓ Im Dienst</div></div>`;
+  setTimeout(next,1100);
+ };
+}
+
+function think(){
+ const [a,op,b]=TASKS[i];
+ show(`<div class="card">${owl()}<h2>📨 Neue Rechnung</h2><div class="calc">${f(a)} ${op} ${f(b)}</div>
+ <p>Jeder überlegt still: Wie lautet dein Überschlag? Vergleicht danach. Seid ihr verschieden, erklärt euch eure Wege.</p>
+ <div class="actions"><button id="go">Wir sind uns einig</button></div></div>`);
+ $("go").onclick=estimate;
+}
+
+const shiftStart=()=>Math.floor(Math.min(i,TASKS.length-1)/SHIFT)*SHIFT;
+// Siegel-Leiste einer Schicht: ein Siegel je Überschlag, der beim ersten Versuch stimmt
+const seals=from=>{const won=Array.from({length:SHIFT},(_,n)=>!!(log[from+n]&&log[from+n].seal));
+ return `<div class="seals" role="img" aria-label="${won.filter(Boolean).length} von ${SHIFT} Siegeln">${won.map(w=>`<i class="${w?"won":""}">${w?"🏅":""}</i>`).join("")}</div>`};
+const rank=()=>{const n=log.filter(e=>e.seal).length,q=n/log.length;
+ return `🏅 <b>${n} von ${log.length} Siegeln</b><br>Euer Rang: <b>${q>=.8?"Profi-Prüfteam":q>=.5?"Geprüftes Prüfteam":"Prüfteam in Ausbildung"}</b>`};
+
+function estimate(){
+ const [a,op,b]=TASKS[i];
+ const entry={tries:[],helped:false};log[i]=entry;
+ let wrong=0;
+ const from=shiftStart();
+ const cheer=i%SHIFT===SHIFT-1?"Letzter Auftrag der Schicht!":["Los geht’s, Prüfteam!","Runden, rechnen, Siegel holen!","Schaut genau hin!"][i%3];
+ show(`<div class="card"><h2>📋 Prüfprotokoll Nr. ${i+1}</h2><div class="bubble">🦉 ${cheer}</div><div class="calc">${f(a)} ${op} ${f(b)}</div>
+ <form id="form" autocomplete="off"><div class="row protocol">
+ <label>1. runden<input id="x" inputmode="numeric" aria-label="erste Zahl gerundet"></label><span>${op}</span>
+ <label>2. runden<input id="y" inputmode="numeric" aria-label="zweite Zahl gerundet"></label><span>=</span>
+ <label>3. rechnen<input id="z" inputmode="numeric" aria-label="Ergebnis des Überschlags"></label></div>
+ <div class="actions"><button id="check">Protokoll abschicken</button></div></form>
+ ${seals(from)}<p class="sealnote">Richtig beim ersten Versuch = 1 Siegel</p>
+ <div id="out" aria-live="polite"></div></div>`);
+ ["x","y","z"].forEach(id=>$(id).oninput=e=>e.target.classList.toggle("filled",e.target.value.trim()!==""));
+ $("form").onsubmit=e=>{
+  e.preventDefault();
+  const v=["x","y","z"].map(id=>$(id).value.replace(/[\s.]/g,""));
+  if(!v.every(s=>/^\d+$/.test(s))){$("out").innerHTML=`<div class="msg">Fülle alle drei Felder mit Zahlen aus.</div>`;return}
+  const [x,y,z]=v.map(Number);
+  entry.tries.push(`${f(x)} ${op} ${f(y)} = ${f(z)}`);
+  const hints=[];
+  if(!validRound(a,x))hints.push(`Prüfe, wie du ${f(a)} gerundet hast.`);
+  if(!validRound(b,y))hints.push(`Prüfe, wie du ${f(b)} gerundet hast.`);
+  if(calc(x,op,y)!==z)hints.push("Rechne mit deinen gerundeten Zahlen noch einmal nach.");
+  if(!hints.length){points++;entry.value=z;entry.seal=entry.tries.length===1;judge();return}
+  if(++wrong<2){$("out").innerHTML=`<div class="msg">${hints.join("<br>")}<br>Ihr habt noch einen Versuch.</div>`;return}
+  entry.helped=true;
+  const p=example(a),q=example(b);entry.value=calc(p,op,q);
+  ["x","y","z","check"].forEach(id=>$(id).disabled=true);
+  $("out").innerHTML=`<div class="msg">So geht es zum Beispiel:<br><b>${f(p)} ${op} ${f(q)} = ${f(entry.value)}</b><br>Erklärt euch gegenseitig die Schritte.</div><div class="actions"><button type="button" id="next">Verstanden, weiter</button></div>`;
+  $("next").onclick=judge;
+ };
+}
+
+// Holzstempel mit farbigem Stempelgummi
+const tool=(color,sign)=>`<svg viewBox="0 0 86 96" aria-hidden="true">
+<circle cx="43" cy="19" r="17" fill="#b5773f"/><path d="M34 32 H52 L56 58 H30 Z" fill="#9c6232"/>
+<rect x="10" y="56" width="66" height="22" rx="5" fill="#b5773f"/><rect x="8" y="78" width="70" height="12" rx="3" fill="${color}"/>
+<text x="43" y="74" font-size="20" font-weight="900" text-anchor="middle" fill="#fff">${sign}</text></svg>`;
+const STAMPS={yes:{text:"Kann stimmen",sign:"✓",color:"#187548",css:"green"},no:{text:"Kann nicht stimmen",sign:"✗",color:"#b93a32",css:"red"}};
+
+function judge(){
+ const [a,op,b,claim]=TASKS[i];
+ let held=null,done=false;
+ show(`<div class="card"><h2>Stempelt das Prüfblatt!</h2>
+ ${log[i].seal?'<div class="bubble">🏅 Siegel verdient! Euer Überschlag sitzt.</div>':""}
+ <div class="sheet"><div class="sheethead"><span>Prüfauftrag Nr. ${i+1}</span><span>Prüfstelle</span></div>
+ <div class="calc">${f(a)} ${op} ${f(b)} = ${f(claim)}</div>
+ <div style="text-align:center">Euer Überschlag: <b>${f(log[i].value)}</b></div>
+ <button type="button" id="field">Hier stempeln</button></div>
+ <div class="pad">${Object.entries(STAMPS).map(([k,v])=>`<button type="button" class="tool" id="${k}" aria-pressed="false">${tool(v.color,v.sign)}<span>${v.text}</span></button>`).join("")}</div>
+ <p style="text-align:center;font-size:15px;margin:8px 0 0">Zieht einen Stempel auf das Feld. Oder tippt erst den Stempel und dann das Feld an.</p>
+ <div class="actions"><button class="second" id="joker" ${joker?"":"disabled"}>🔍 Joker: genau nachrechnen</button></div></div>`);
+ const field=$("field");
+ const pick=k=>{held=k;Object.keys(STAMPS).forEach(n=>$(n).setAttribute("aria-pressed",n===k));field.classList.add("ready")};
+ const press=k=>{
+  if(done)return;done=true;
+  const v=STAMPS[k];
+  field.innerHTML=`<span class="imprint ${v.css}">${v.sign} ${v.text}</span>`;
+  field.classList.remove("ready");
+  [field,$("yes"),$("no"),$("joker")].forEach(e=>e.disabled=true);
+  if(navigator.vibrate)navigator.vibrate(60);
+  setTimeout(()=>result(k),1100);
+ };
+ field.onclick=()=>{if(held)press(held)};
+ Object.keys(STAMPS).forEach(k=>{
+  const el=$(k);
+  let ghost=null,from=null,dragged=false;
+  const drop=()=>{if(ghost)ghost.remove();ghost=null;from=null};
+  el.onpointerdown=e=>{if(done||!e.isPrimary)return;from=[e.clientX,e.clientY];dragged=false;el.setPointerCapture(e.pointerId)};
+  el.onpointermove=e=>{
+   if(!from)return;
+   if(!ghost){
+    if(Math.hypot(e.clientX-from[0],e.clientY-from[1])<8)return;
+    dragged=true;pick(k);
+    ghost=document.createElement("div");ghost.className="ghost";ghost.innerHTML=tool(STAMPS[k].color,STAMPS[k].sign);document.body.appendChild(ghost);
+   }
+   ghost.style.left=e.clientX+"px";ghost.style.top=e.clientY+"px";
+  };
+  el.onpointerup=e=>{
+   const r=field.getBoundingClientRect();
+   const hit=ghost&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+   drop();if(hit)press(k);
+  };
+  el.onpointercancel=drop;
+  el.onclick=()=>{if(!dragged)pick(k);dragged=false};
+ });
+ $("joker").onclick=()=>{if(joker&&!done){done=true;joker=0;result("joker")}};
+}
+
+function result(choice){
+ const t=TASKS[i],[a,op,b,claim]=t,exact=calc(a,op,b),k=kind(t),est=log[i].value;
+ const cmp=`Euer Überschlag ist ${f(est)}, behauptet wurde ${f(claim)}.`;
+ let title,color="green",text;
+ if(choice==="joker"){
+  const head=`Genau gerechnet: ${f(a)} ${op} ${f(b)} = <b>${f(exact)}</b>.<br>`;
+  if(k==="knapp"){points+=2;title="Fehler entdeckt";text=head+"Diesen kleinen Fehler hätte der Überschlag nicht gefunden. 2 Punkte mit Bonus!"}
+  else if(k==="grob"){title="Falsche Rechnung";color="red";text=head+"Das hätte auch euer Überschlag gezeigt. Der Joker ist verbraucht."}
+  else{title="Rechnung stimmt";text=head+"Der Joker ist verbraucht."}
+  log[i].stamp="Joker";log[i].good=null;
+ }else{
+  const good=(choice==="yes")===(k!=="grob");
+  log[i].stamp=choice==="yes"?"kann stimmen":"kann nicht";log[i].good=good;
+  if(good)points++;
+  if(good&&k==="grob"){title="Gut geprüft";text=`${cmp} Das liegt weit auseinander. Genau gerechnet sind es ${f(exact)}.`}
+  else if(good&&k==="knapp"){title="Richtig geurteilt";text=`${cmp} Nach dem Überschlag kann das stimmen. Aber Achtung: Genau gerechnet sind es ${f(exact)}. So kleine Fehler findet ein Überschlag nicht.`}
+  else if(good){title="Richtig geurteilt";text=`${cmp} Das passt zusammen.`}
+  else if(k==="grob"){points=Math.max(0,points-1);title="📮 Reklamation";color="red";text=`Die Rechnung kommt zurück: Sie ist falsch. ${cmp} Das liegt weit auseinander. Richtig wäre ${f(exact)}. 1 Punkt Abzug.`}
+  else{title="Unnötig zurückgeschickt";color="red";text=`${cmp} Das liegt nah beieinander, also kann es nach dem Überschlag stimmen.`+(k==="knapp"?` Genau gerechnet sind es zwar ${f(exact)}, das zeigt der Überschlag aber nicht.`:"")}
+ }
+ const last=(i+1)%SHIFT===0;
+ show(`<div class="card" style="text-align:center">${owl(color==="red"?"huch":"froh")}<div class="stamp ${color}">${title}</div><p>${text}</p>
+ <div class="actions"><button id="go">${last?"Schicht beenden":"Nächste Rechnung"}</button></div></div>`);
+ $("go").onclick=()=>{i++;if(!last)think();else if(i<TASKS.length)pause();else summary()};
+}
+
+function pause(){
+ app.innerHTML=`<div class="card">${owl()}<h1>Frühschicht geschafft!</h1>${duty()}
+ <p style="text-align:center">⭐ <b>${points} ${points===1?"Punkt":"Punkte"}</b></p>
+ ${seals(0)}<p style="text-align:center">${rank()}</p>
+ <p style="text-align:center">In der Spätschicht warten 6 neue Prüfaufträge und ein neuer Joker.</p>
+ <div class="actions"><button id="go">Spätschicht beginnen</button><button class="second" id="end">Für heute aufhören</button></div></div>`;
+ window.scrollTo(0,0);
+ $("go").onclick=()=>signIn("Spätschicht",()=>{joker=1;think()});
+ $("end").onclick=()=>{i=TASKS.length;summary()};
+}
+
+function summary(){
+ const rows=TASKS.slice(0,log.length).map(([a,op,b,claim],n)=>{const e=log[n];return `<tr><td>${f(a)} ${op} ${f(b)} = ${f(claim)}</td><td>${e.tries.join("<br>")}${e.helped?"<br><b>mit Hilfe</b>":""}</td><td>${e.stamp}${e.good===null?"":e.good?" ✓":" ✗"}</td></tr>`}).join("");
+ show(`<div class="card">${owl()}<h1>Dienstschluss</h1>${duty()}<p><b>${points} ${points===1?"Punkt":"Punkte"}</b></p>
+ <p>${rank()}</p>
+ <p>Zeigt diese Übersicht eurer Lehrkraft, bevor ihr die Seite schließt.</p>
+ <div class="scroll"><table><tr><th>Rechnung</th><th>Eure Überschläge</th><th>Stempel</th></tr>${rows}</table></div>
+ <div class="msg"><b>Besprecht:</b> Welche Fehler findet ein Überschlag und welche nicht? Nennt ein Beispiel.</div>
+ <div class="actions"><button class="second" id="again">Neu beginnen</button></div></div>`);
+ $("again").onclick=start;
+}
+start();
+</script>
+</body>
+</html>
